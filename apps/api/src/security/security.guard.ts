@@ -10,6 +10,8 @@ import { z } from 'zod';
 
 import { SecurityContextResolverService } from
   './security-context-resolver.service';
+import { ProductEntitlementService } from
+  './product-entitlement.service';
 
 import type { SecurityContext } from
   './security-context';
@@ -23,6 +25,7 @@ export interface AuthenticatedRequest {
 export class SecurityGuard implements CanActivate {
   constructor(
     private readonly resolver: SecurityContextResolverService,
+    private readonly entitlement: ProductEntitlementService,
   ) {}
 
   async canActivate(
@@ -55,10 +58,16 @@ export class SecurityGuard implements CanActivate {
 
     const token = authorization.slice(7);
 
-    request.securityContext = await this.resolver.resolve(
+    const securityContext = await this.resolver.resolve(
       token,
       parsedTenant.data,
     );
+
+    await this.entitlement.assertAccess(
+      securityContext.tenantId,
+    );
+
+    request.securityContext = securityContext;
 
     return true;
   }

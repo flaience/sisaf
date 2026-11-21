@@ -22,6 +22,9 @@ const { SecurityContextResolverService } =
   require('../dist/security/security-context-resolver.service');
 const { SecurityGuard } =
   require('../dist/security/security.guard');
+const {
+  ProductEntitlementService,
+} = require('../dist/security/product-entitlement.service');
 
 async function main() {
   const { generateKeyPair, exportJWK, SignJWT } =
@@ -132,6 +135,14 @@ async function main() {
         AuthorizationService,
         SecurityContextResolverService,
         SecurityGuard,
+        {
+          provide: ProductEntitlementService,
+          useValue: {
+            async assertAccess(requestedTenant) {
+              assert.equal(requestedTenant, tenantA);
+            },
+          },
+        },
       ],
     })(TestModule);
 

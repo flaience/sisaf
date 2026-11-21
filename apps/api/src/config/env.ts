@@ -38,6 +38,28 @@ const envSchema = z.object({
     'OIDC_JWKS_URI deve utilizar HTTPS',
   ).optional(),
 
+  FLAIENCE_ENTITLEMENT_URL: z.url()
+    .refine(
+      (value) => {
+        try {
+          const url = new URL(value);
+          return (
+            url.protocol === 'https:' &&
+            !url.username &&
+            !url.password &&
+            !url.hash
+          );
+        } catch {
+          return false;
+        }
+      },
+      'A API Flaience deve utilizar HTTPS',
+    )
+    .optional(),
+
+  FLAIENCE_ENTITLEMENT_TOKEN_FILE:
+    z.string().min(1).optional(),
+
   DB_POOL_MAX: z.coerce.number()
     .int()
     .min(1)
@@ -57,6 +79,23 @@ const envSchema = z.object({
       code: 'custom',
       message: 'Configure todas as variaveis OIDC ou nenhuma',
       path: ['OIDC_ISSUER'],
+    });
+  }
+
+  const flaienceConfigured = [
+    env.FLAIENCE_ENTITLEMENT_URL,
+    env.FLAIENCE_ENTITLEMENT_TOKEN_FILE,
+  ].filter(Boolean).length;
+
+  if (
+    flaienceConfigured !== 0 &&
+    flaienceConfigured !== 2
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['FLAIENCE_ENTITLEMENT_URL'],
+      message:
+        'Configure URL e token file da Flaience juntos',
     });
   }
 });

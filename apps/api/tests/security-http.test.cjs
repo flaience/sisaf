@@ -19,7 +19,14 @@ const {
   SecurityGuard,
 } = require('../dist/security/security.guard');
 
+const {
+  ProductEntitlementService,
+} = require('../dist/security/product-entitlement.service');
+
 const tenantId = '11111111-1111-4111-8111-111111111111';
+
+let entitlementMode = 'allowed';
+let entitlementCalls = 0;
 
 class ProtectedController {
   getProtected(request) {
@@ -60,6 +67,33 @@ class TestModule {}
 Module({
   controllers: [ProtectedController],
   providers: [
+    SecurityGuard,
+    {
+      provide: ProductEntitlementService,
+      useValue: {
+        async assertAccess(requestedTenant) {
+          entitlementCalls++;
+          assert.equal(requestedTenant, tenantId);
+
+          const {
+            ForbiddenException,
+            ServiceUnavailableException,
+          } = require('@nestjs/common');
+
+          if (entitlementMode === 'denied') {
+            throw new ForbiddenException(
+              'Contratacao SISAF inativa',
+            );
+          }
+
+          if (entitlementMode === 'unavailable') {
+            throw new ServiceUnavailableException(
+              'Flaience indisponivel',
+            );
+          }
+        },
+      },
+    },
     {
       provide: require(
         '../dist/security/security-context-resolver.service'
@@ -142,6 +176,42 @@ async function main() {
     });
 
     console.log('HTTP_AUTHORIZED_CONTEXT_OK');
+
+    entitlementMode = 'denied';
+
+    const denied = await server.inject({
+      method: 'GET',
+      url: '/test-security',
+      headers: {
+        authorization: 'Bearer valid-token',
+        'x-tenant-id': tenantId,
+      },
+    });
+
+    assert.equal(denied.statusCode, 403);
+    assert.ok(!denied.body.includes('permissions'));
+
+    console.log('HTTP_ENTITLEMENT_DENIED_OK');
+
+    entitlementMode = 'unavailable';
+
+    const unavailable = await server.inject({
+      method: 'GET',
+      url: '/test-security',
+      headers: {
+        authorization: 'Bearer valid-token',
+        'x-tenant-id': tenantId,
+      },
+    });
+
+    assert.equal(unavailable.statusCode, 503);
+    assert.ok(!unavailable.body.includes('permissions'));
+
+    console.log('HTTP_ENTITLEMENT_UNAVAILABLE_OK');
+
+    assert.equal(entitlementCalls, 3);
+
+    console.log('HTTP_ENTITLEMENT_CALLS_OK');
     console.log('SECURITY_HTTP_TESTS_OK');
   } finally {
     await app.close();

@@ -36,7 +36,16 @@ async function main() {
     },
   };
 
-  const guard = new SecurityGuard(resolver);
+  let entitlementCalls = 0;
+
+  const entitlement = {
+    async assertAccess(tenant) {
+      entitlementCalls++;
+      assert.equal(tenant, tenantId);
+    },
+  };
+
+  const guard = new SecurityGuard(resolver, entitlement);
 
   const executionContext = (headers) => {
     const request = { headers };
@@ -90,7 +99,7 @@ async function main() {
     resolve: async () => {
       throw new ForbiddenException('Tenant negado');
     },
-  });
+  }, entitlement);
 
   const denied = executionContext({
     authorization: 'Bearer valid-token',
@@ -108,7 +117,7 @@ async function main() {
     resolve: async () => {
       throw new UnauthorizedException('Token invalido');
     },
-  });
+  }, entitlement);
 
   const invalid = executionContext({
     authorization: 'Bearer invalid-token',
@@ -136,7 +145,75 @@ async function main() {
     expectedContext,
   );
 
+  assert.equal(entitlementCalls, 1);
+
   console.log('GUARD_AUTHORIZED_CONTEXT_OK');
+
+  const deniedEntitlement = new SecurityGuard(
+    resolver,
+    {
+      async assertAccess() {
+        throw new ForbiddenException(
+          'Contratacao SISAF inativa',
+        );
+      },
+    },
+  );
+
+  const inactive = executionContext({
+    authorization: 'Bearer valid-token',
+    'x-tenant-id': tenantId,
+  });
+
+  await assert.rejects(
+    deniedEntitlement.canActivate(inactive.context),
+    (error) => error?.getStatus?.() === 403,
+  );
+
+  assert.equal(
+    inactive.request.securityContext,
+    undefined,
+  );
+
+  console.log('GUARD_ENTITLEMENT_DENIED_OK');
+
+  const {
+    ServiceUnavailableException,
+  } = require('@nestjs/common');
+
+  const unavailableEntitlement = new SecurityGuard(
+    resolver,
+    {
+      async assertAccess() {
+        throw new ServiceUnavailableException(
+          'Flaience indisponivel',
+        );
+      },
+    },
+  );
+
+  const unavailable = executionContext({
+    authorization: 'Bearer valid-token',
+    'x-tenant-id': tenantId,
+  });
+
+  await assert.rejects(
+    unavailableEntitlement.canActivate(
+      unavailable.context,
+    ),
+    (error) => error?.getStatus?.() === 503,
+  );
+
+  assert.equal(
+    unavailable.request.securityContext,
+    undefined,
+  );
+
+  console.log('GUARD_ENTITLEMENT_UNAVAILABLE_OK');
+
+  assert.equal(entitlementCalls, 1);
+
+  console.log('GUARD_AUTH_BEFORE_ENTITLEMENT_OK');
   console.log('SECURITY_GUARD_TESTS_OK');
 }
 
