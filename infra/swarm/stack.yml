@@ -6,15 +6,24 @@ services:
     networks:
       - internal
       - traefik-public
+      - flaience-core-net
 
     environment:
       NODE_ENV: production
       PORT: "3000"
       DATABASE_URL_FILE: /run/secrets/database_url
+      FLAIENCE_ENTITLEMENT_URL: http://flaience-core_api:3000
+      FLAIENCE_ENTITLEMENT_TOKEN_FILE: /run/secrets/flaience_core_token
 
     secrets:
       - source: sisaf_neon_staging_v2
         target: database_url
+
+      - source: flaience_core_service_token_v1
+        target: flaience_core_token
+        uid: "1000"
+        gid: "1000"
+        mode: 0400
 
     deploy:
       replicas: 1
@@ -51,6 +60,13 @@ networks:
   traefik-public:
     external: true
 
+  flaience-core-net:
+    external: true
+    name: flaience-core_core_net
+
 secrets:
   sisaf_neon_staging_v2:
+    external: true
+
+  flaience_core_service_token_v1:
     external: true

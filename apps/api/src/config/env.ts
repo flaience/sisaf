@@ -43,8 +43,13 @@ const envSchema = z.object({
       (value) => {
         try {
           const url = new URL(value);
+          const internalCore =
+            url.protocol === 'http:' &&
+            url.hostname === 'flaience-core_api' &&
+            url.port === '3000';
+
           return (
-            url.protocol === 'https:' &&
+            (url.protocol === 'https:' || internalCore) &&
             !url.username &&
             !url.password &&
             !url.hash
