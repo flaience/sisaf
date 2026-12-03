@@ -13,13 +13,13 @@ async function main() {
   const issuer = 'https://issuer.example.invalid';
   const audience = 'sisaf-api';
 
-  const trusted = await generateKeyPair('RS256');
-  const unknown = await generateKeyPair('RS256');
+  const trusted = await generateKeyPair('ES256');
+  const unknown = await generateKeyPair('ES256');
 
   const trustedJwk = await exportJWK(trusted.publicKey);
 
   trustedJwk.kid = 'sisaf-test-key-1';
-  trustedJwk.alg = 'RS256';
+  trustedJwk.alg = 'ES256';
   trustedJwk.use = 'sig';
 
   const server = createServer((req, res) => {
@@ -49,7 +49,7 @@ async function main() {
     async function sign(privateKey, kid) {
       return new SignJWT({})
         .setProtectedHeader({
-          alg: 'RS256',
+          alg: 'ES256',
           kid,
         })
         .setSubject('test-user')
@@ -68,7 +68,7 @@ async function main() {
     const result = await jwtVerify(valid, jwks, {
       issuer,
       audience,
-      algorithms: ['RS256'],
+      algorithms: ['ES256'],
     });
 
     assert.equal(result.payload.sub, 'test-user');
@@ -84,7 +84,7 @@ async function main() {
       jwtVerify(invalid, jwks, {
         issuer,
         audience,
-        algorithms: ['RS256'],
+        algorithms: ['ES256'],
       }),
     );
 
@@ -99,7 +99,7 @@ async function main() {
       jwtVerify(wrongKid, jwks, {
         issuer,
         audience,
-        algorithms: ['RS256'],
+        algorithms: ['ES256'],
       }),
     );
 

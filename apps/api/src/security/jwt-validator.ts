@@ -16,7 +16,7 @@ export async function validateJwt(
     {
       issuer,
       audience,
-      algorithms: ['RS256'],
+      algorithms: ['ES256'],
       requiredClaims: [
         'sub',
         'iss',

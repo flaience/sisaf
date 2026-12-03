@@ -135,12 +135,12 @@ async function main() {
     );
 
     const { publicKey, privateKey } =
-      await generateKeyPair('RS256');
+      await generateKeyPair('ES256');
 
     const audience = 'sisaf-api';
 
     const token = await new SignJWT({})
-      .setProtectedHeader({ alg: 'RS256' })
+      .setProtectedHeader({ alg: 'ES256' })
       .setIssuer(identity.issuer)
       .setSubject(identity.subject)
       .setAudience(audience)

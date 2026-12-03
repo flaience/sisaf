@@ -43,10 +43,10 @@ async function main() {
   const issuer = 'https://issuer.example.invalid';
   const subject = `security-e2e-${identityId}`;
 
-  const trusted = await generateKeyPair('RS256');
+  const trusted = await generateKeyPair('ES256');
   const jwk = await exportJWK(trusted.publicKey);
   jwk.kid = 'security-e2e-key';
-  jwk.alg = 'RS256';
+  jwk.alg = 'ES256';
   jwk.use = 'sig';
 
   const jwksServer = createServer({
@@ -158,7 +158,7 @@ async function main() {
 
     const token = await new SignJWT({})
       .setProtectedHeader({
-        alg: 'RS256',
+        alg: 'ES256',
         kid: 'security-e2e-key',
       })
       .setIssuer(issuer)

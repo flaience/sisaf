@@ -16,12 +16,12 @@ async function main() {
   const issuer = 'https://issuer.example.invalid';
   const audience = 'sisaf-api';
 
-  const trusted = await generateKeyPair('RS256');
-  const untrusted = await generateKeyPair('RS256');
+  const trusted = await generateKeyPair('ES256');
+  const untrusted = await generateKeyPair('ES256');
 
   const jwk = await exportJWK(trusted.publicKey);
   jwk.kid = 'sisaf-test-key';
-  jwk.alg = 'RS256';
+  jwk.alg = 'ES256';
   jwk.use = 'sig';
 
   const server = createServer({
@@ -57,7 +57,7 @@ async function main() {
     const sign = (key) =>
       new SignJWT({})
         .setProtectedHeader({
-          alg: 'RS256',
+          alg: 'ES256',
           kid: 'sisaf-test-key',
         })
         .setIssuer(issuer)

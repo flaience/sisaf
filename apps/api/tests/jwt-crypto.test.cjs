@@ -14,7 +14,7 @@ async function main() {
   const audience = 'sisaf-api';
 
   const { publicKey, privateKey } =
-    await generateKeyPair('RS256');
+    await generateKeyPair('ES256');
 
   const resolveKey = async () => publicKey;
 
@@ -24,7 +24,7 @@ async function main() {
     return new SignJWT({
       role: 'user',
     })
-      .setProtectedHeader({ alg: 'RS256' })
+      .setProtectedHeader({ alg: 'ES256' })
       .setSubject('test-user')
       .setIssuer(options.issuer ?? issuer)
       .setAudience(options.audience ?? audience)
@@ -123,6 +123,29 @@ async function main() {
   );
 
   console.log('JWT_WRONG_ALGORITHM_REJECTED_OK');
+
+  const rsaKeys = await generateKeyPair('RS256');
+
+  const rs256Token = await new SignJWT({})
+    .setProtectedHeader({ alg: 'RS256' })
+    .setSubject('test-user')
+    .setIssuer(issuer)
+    .setAudience(audience)
+    .setIssuedAt()
+    .setExpirationTime('5m')
+    .sign(rsaKeys.privateKey);
+
+  await assert.rejects(
+    validateJwt(
+      rs256Token,
+      async () => rsaKeys.publicKey,
+      issuer,
+      audience,
+    ),
+  );
+
+  console.log('JWT_RS256_REJECTED_OK');
+
   console.log('JWT_CRYPTO_TESTS_OK');
 }
 
