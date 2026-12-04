@@ -108,3 +108,48 @@ dos testes e da revisão de segurança.
 Prioridade atual:
 Concluir a documentação técnica e operacional
 do SISAF antes de retomar o desenvolvimento.
+
+
+## Atualização — 04/12/2026
+
+### Endpoint de contexto autenticado
+
+Commit local: 39762e3
+
+Mensagem:
+feat(auth): add protected authentication context endpoint
+
+Implementado:
+- GET /auth/context.
+- AuthContextController.
+- Registro no SecurityModule.
+- Proteção pelo SecurityGuard.
+- Teste HTTP integrado à suíte test:security.
+
+Validações:
+- Compilação TypeScript aprovada.
+- Suíte completa de segurança aprovada.
+- Ausência de token bloqueada.
+- Token inválido bloqueado.
+- Acesso entre tenants bloqueado.
+- Contrato comercial inativo bloqueado.
+- Flaience Core indisponível bloqueado.
+- Contexto autorizado retornado corretamente.
+
+Situação:
+- Commit criado localmente.
+- Publicação no GitHub pendente.
+- CI do novo commit pendente.
+- Deploy operacional não realizado.
+
+Próximos passos:
+1. Publicar o commit 39762e3.
+2. Confirmar aprovação do GitHub Actions.
+3. Verificar a imagem publicada no GHCR.
+4. Planejar implantação controlada.
+5. Validar Healthcheck após o deploy.
+6. Homologar autorização com JWT real,
+   preservando o contrato comercial inativo.
+
+A aprovação dos testes simulados não
+substitui a homologação operacional.
