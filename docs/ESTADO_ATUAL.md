@@ -153,3 +153,31 @@ Próximos passos:
 
 A aprovação dos testes simulados não
 substitui a homologação operacional.
+
+## Homologação OIDC operacional — 04/12/2026
+
+O endpoint GET /auth/context foi implantado
+e validado no serviço sisaf_api.
+
+Verificações aprovadas:
+
+- /health: HTTP 200.
+- /health/ready: HTTP 200.
+- /auth/context sem token: HTTP 401.
+- Supabase Auth com usuário real de teste: HTTP 200.
+- /auth/context com JWT válido e sem membership:
+  HTTP 403.
+
+Marco:
+SISAF_ACESSO_SEM_MEMBERSHIP_NEGADO_OK
+
+Conclusão:
+A autenticação centralizada está operacional
+e o acesso sem membership foi negado.
+
+Pendente:
+Homologar o fluxo positivo com membership,
+permissões e contrato comercial válido.
+
+O contrato comercial de homologação
+permanece inativo e com provisionamento pendente.

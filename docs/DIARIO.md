@@ -389,3 +389,61 @@ Próximos passos:
 
 A aprovação dos testes simulados não
 substitui a homologação operacional.
+
+---
+
+## Homologação operacional OIDC — 04/12/2026
+
+### Objetivo
+
+Validar a integração real entre Supabase Auth
+Flaience e o endpoint protegido do SISAF.
+
+### Ambiente
+
+- SISAF operacional no Docker Swarm.
+- Endpoint GET /auth/context.
+- Supabase Auth central da Flaience.
+- Banco operacional Neon.
+- Tenant exclusivo de homologação.
+
+### Verificações realizadas
+
+O tenant de homologação foi consultado
+diretamente no Neon.
+
+Resultado:
+MEMBERSHIPS_TENANT_HOMOLOGACAO=0
+
+Foi realizada autenticação real do usuário
+de homologação no Supabase Flaience.
+
+Resultado:
+SUPABASE_AUTH_HTTP=200
+
+O JWT obtido foi enviado ao SISAF,
+informando o tenant de homologação.
+
+Resultado:
+SISAF_CONTEXT_HTTP=403
+SISAF_ACESSO_SEM_MEMBERSHIP_NEGADO_OK
+
+### Conclusão
+
+O SISAF negou acesso a um usuário
+autenticado sem membership no tenant.
+
+Nenhum membership foi criado.
+Nenhuma permissão foi concedida.
+Nenhum contrato comercial foi ativado.
+
+### Pendências
+
+- Homologar identidade com membership válido.
+- Homologar permissões e escopos reais.
+- Homologar contrato comercial ativo.
+- Validar revogação e suspensão de acesso.
+- Ampliar os testes de integração operacional.
+
+Não ativar contratos sem um procedimento
+específico de homologação.
