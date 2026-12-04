@@ -17,6 +17,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: sisaf_v5_validation
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sisaf_v5_validation"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -43,6 +57,29 @@ jobs:
       - name: Security tests
         working-directory: apps/api
         run: npm run test:security
+
+      - name: Apply test database migrations
+        working-directory: apps/api
+        run: node tests/migrate-test-db.cjs
+
+      - name: Generate test JWKS certificates
+        run: |
+          sudo mkdir -p /certs
+          sudo chown "$(id -u):$(id -g)" /certs
+          openssl req -x509 -newkey rsa:2048 -nodes \
+            -keyout /certs/server.key \
+            -out /certs/server.crt \
+            -days 1 \
+            -subj "/CN=127.0.0.1" \
+            -addext "subjectAltName=IP:127.0.0.1" \
+            -addext "basicConstraints=critical,CA:TRUE"
+          chmod 600 /certs/server.key
+
+      - name: Integration tests
+        working-directory: apps/api
+        env:
+          NODE_EXTRA_CA_CERTS: /certs/server.crt
+        run: npm run test:integration
 
       - name: Login to GHCR
         uses: docker/login-action@v3
