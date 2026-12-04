@@ -181,3 +181,31 @@ permissões e contrato comercial válido.
 
 O contrato comercial de homologação
 permanece inativo e com provisionamento pendente.
+
+## Suite consolidada de seguranca — 04/12/2026
+
+O script npm run test:security inclui agora
+os testes de autenticacao, autorizacao multitenant
+e licenciamento comercial do Flaience Core.
+
+Foram adicionados cinco arquivos de testes comerciais
+ao script existente, sem remover testes anteriores.
+
+Validacao local:
+EXIT_CODE=0
+
+Marco:
+LICENCIAMENTO_COMERCIAL_TESTES_OK
+
+Os cenarios de bloqueio comercial, timeout,
+respostas invalidas e fail closed foram aprovados.
+
+A alteracao ainda precisa ser versionada
+e publicada no GitHub.
+
+Pendente:
+Homologacao operacional com membership valido
+e verificacao comercial real.
+
+Contrato SISAF de homologacao permanece inativo
+e com provisionamento pendente.

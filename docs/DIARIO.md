@@ -447,3 +447,60 @@ Nenhum contrato comercial foi ativado.
 
 Não ativar contratos sem um procedimento
 específico de homologação.
+
+---
+
+## Consolidacao dos testes de seguranca e licenciamento — 04/12/2026
+
+### Objetivo
+
+Integrar os testes comerciais do Flaience Core
+a suite oficial de seguranca do SISAF.
+
+### Alteracao
+
+O script test:security em apps/api/package.json
+passou a executar tambem:
+
+- product-entitlement.test.cjs
+- product-entitlement-service.test.cjs
+- flaience-entitlement.repository.test.cjs
+- flaience-entitlement-timeout.test.cjs
+- flaience-entitlement-nestjs.test.cjs
+
+### Validacao
+
+Execucao em container Node.js 24,
+sem acesso a rede externa.
+
+Resultado:
+EXIT_CODE=0
+
+Marco:
+LICENCIAMENTO_COMERCIAL_TESTES_OK
+
+Foram aprovados os cenarios de:
+
+- Contrato ativo e valido.
+- Contrato inativo ou com provisionamento pendente.
+- Contrato de outro tenant.
+- Contrato expirado ou com datas invalidas.
+- Contratacao ausente ou duplicada.
+- Falhas HTTP, respostas invalidas e timeout.
+- Integracao NestJS e comportamento fail closed.
+
+### Limites da validacao
+
+Os testes comerciais utilizaram cenarios controlados
+e nao homologam integralmente uma contratacao real
+contra o Flaience Core operacional.
+
+### Pendencias
+
+- Homologar membership valido com contrato inativo.
+- Homologar permissões e escopos operacionais.
+- Homologar fluxo positivo com contrato ativo
+  em ambiente controlado.
+
+Nenhum contrato foi ativado e nenhum membership
+operacional foi criado nesta etapa.
