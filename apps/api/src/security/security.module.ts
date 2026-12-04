@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuthContextController } from './auth-context.controller';
 import {
   FlaienceEntitlementRepository,
 } from './flaience-entitlement.repository';
@@ -11,6 +12,7 @@ import { AuthorizationService } from './authorization.service';
 import { TokenVerifierService } from './token-verifier.service';
 
 @Module({
+  controllers: [AuthContextController],
   providers: [
     SecurityGuard,
     TokenVerifierService,
