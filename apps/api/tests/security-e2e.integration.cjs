@@ -8,6 +8,7 @@ const { Pool } = require('pg');
 const { drizzle } = require('drizzle-orm/node-postgres');
 const {
   Controller, Get, Request, UseGuards, Module,
+  ForbiddenException,
 } = require('@nestjs/common');
 const { NestFactory } = require('@nestjs/core');
 const { FastifyAdapter } = require('@nestjs/platform-fastify');
@@ -64,6 +65,7 @@ async function main() {
   });
 
   let app;
+  let entitlementMode = 'allowed';
 
   try {
     await new Promise((resolve) =>
@@ -140,6 +142,12 @@ async function main() {
           useValue: {
             async assertAccess(requestedTenant) {
               assert.equal(requestedTenant, tenantA);
+
+              if (entitlementMode === 'denied') {
+                throw new ForbiddenException(
+                  'Contrato SISAF inativo',
+                );
+              }
             },
           },
         },
@@ -193,6 +201,27 @@ async function main() {
       permissions: ['people:read'],
     });
     console.log('E2E_JWT_JWKS_POSTGRES_OK');
+
+    entitlementMode = 'denied';
+
+    const inactiveContract = await fastify.inject({
+      method: 'GET',
+      url,
+      headers: {
+        authorization: `Bearer ${token}`,
+        'x-tenant-id': tenantA,
+      },
+    });
+
+    assert.equal(
+      inactiveContract.statusCode,
+      403,
+      inactiveContract.body,
+    );
+
+    console.log('E2E_INACTIVE_CONTRACT_DENIED_OK');
+
+    entitlementMode = 'allowed';
 
     const denied = await fastify.inject({
       method: 'GET',

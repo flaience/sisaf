@@ -209,3 +209,36 @@ e verificacao comercial real.
 
 Contrato SISAF de homologacao permanece inativo
 e com provisionamento pendente.
+
+## Homologacao E2E de licenciamento — 04/12/2026
+
+O teste security-e2e.integration.cjs foi ampliado
+para verificar o bloqueio comercial apos
+autenticacao e autorizacao validas.
+
+Marco aprovado:
+E2E_INACTIVE_CONTRACT_DENIED_OK
+
+Cenario:
+JWT ES256 valido + membership ativo
++ licenciamento simulado como inativo
+= HTTP 403.
+
+Ambiente:
+PostgreSQL isolado sisaf_v5_validation.
+
+Limpeza confirmada:
+IDENTITIES=0
+MEMBERSHIPS=0
+PERMISSIONS=0
+UNITS=0
+TENANTS=0
+
+Pendente:
+Publicar o teste e confirmar sua execucao no CI.
+
+A homologacao com o Flaience Core operacional
+ainda nao foi realizada para esse cenario.
+
+Neon operacional e contratos comerciais
+permanecem inalterados.

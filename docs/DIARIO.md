@@ -504,3 +504,65 @@ contra o Flaience Core operacional.
 
 Nenhum contrato foi ativado e nenhum membership
 operacional foi criado nesta etapa.
+
+---
+
+## Homologacao E2E de bloqueio comercial — 04/12/2026
+
+### Objetivo
+
+Validar o bloqueio de acesso quando uma identidade
+possui JWT valido e membership ativo, mas o
+licenciamento comercial e negado.
+
+### Ambiente
+
+- Node.js 24 em container Docker.
+- PostgreSQL isolado: sisaf_v5_validation.
+- JWT ES256 gerado para teste.
+- JWKS HTTPS com certificados de homologacao.
+- AuthorizationService e SecurityGuard reais.
+- ProductEntitlementService simulado no teste.
+
+### Alteracao
+
+O arquivo security-e2e.integration.cjs passou
+a incluir uma negativa comercial simulada
+apos a validacao do acesso autorizado.
+
+### Resultados
+
+E2E_MISSING_TOKEN_OK
+E2E_JWT_JWKS_POSTGRES_OK
+E2E_INACTIVE_CONTRACT_DENIED_OK
+E2E_CROSS_TENANT_DENIED_OK
+E2E_INVALID_TOKEN_DENIED_OK
+SECURITY_E2E_INTEGRATION_OK
+SECURITY_E2E_INACTIVE_CONTRACT_VALIDATED
+
+### Limites da validacao
+
+O teste utiliza PostgreSQL real de homologacao,
+mas simula a resposta de negativa comercial.
+
+Nao representa uma consulta operacional real
+ao Flaience Core.
+
+### Limpeza
+
+Apos a execucao, foram confirmados:
+
+IDENTITIES=0
+MEMBERSHIPS=0
+PERMISSIONS=0
+UNITS=0
+TENANTS=0
+
+### Pendencias
+
+- Publicar a nova cobertura de testes no GitHub.
+- Confirmar a execucao da suite integrada no CI.
+- Planejar homologacao comercial real controlada.
+
+Nenhum registro do Neon operacional foi alterado.
+Nenhum contrato comercial foi ativado.
