@@ -1,0 +1,346 @@
+# SISAF — Diário de Desenvolvimento
+
+Atualizado em: 2026-12-03
+
+## Finalidade
+
+Registrar a evolução técnica do SISAF,
+incluindo decisões, implementações,
+testes, incidentes e próximos passos.
+
+Este documento complementa ESTADO_ATUAL.md.
+
+O diário contém um histórico reconstruído
+a partir dos trabalhos realizados.
+
+Datas exatas não confirmadas não devem
+ser consideradas datas oficiais de execução.
+
+---
+
+## Fase 1 — Concepção do SISAF
+
+Foi definida a criação do SISAF como
+Sistema Administrativo Financeiro da Flaience.
+
+Objetivos principais:
+
+- Administração e controle financeiro.
+- Cadastro unificado de pessoas.
+- Cadastro de produtos e serviços.
+- Gestão de empresas e filiais.
+- Controle de acesso.
+- Integração com automações e IA.
+- Baixo custo inicial.
+- Segurança e escalabilidade.
+
+Foi estabelecida a separação entre
+os produtos SISAF e SISAG.
+
+---
+
+## Fase 2 — Repositório e ambiente
+
+Repositório criado:
+
+github.com/flaience/sisaf
+
+Branch de desenvolvimento:
+
+develop/setup-inicial
+
+Infraestrutura:
+
+- VPS Contabo.
+- Docker Swarm.
+- GitHub Actions.
+- GitHub Container Registry.
+- Node.js 24.
+- NestJS.
+- Fastify.
+
+Foi criada a API inicial e estabelecido
+o processo de compilação e publicação.
+
+---
+
+## Fase 3 — Flaience Core
+
+Foi estabelecida uma camada comercial
+independente dos produtos operacionais.
+
+O Flaience Core é responsável pelos
+contratos comerciais e entitlements.
+
+O SISAF consulta o Core para verificar
+o direito de utilização do produto.
+
+A comunicação interna utiliza autenticação
+por token de serviço.
+
+Foi adotada a política fail-closed.
+
+---
+
+## Fase 4 — Banco de dados
+
+O SISAF utiliza PostgreSQL no Neon.
+
+Foi estabelecida a separação entre:
+
+- Schema legado public.
+- Schema sisaf_core.
+
+Três migrações iniciais foram aplicadas
+ao schema sisaf_core.
+
+O histórico anterior de migrações
+foi preservado.
+
+Antes das migrações, foi criada
+uma branch de backup no Neon:
+
+backup-antes-migracoes-sisaf
+
+Também foi criado um tenant SISAF
+exclusivo para homologação.
+
+---
+
+## Fase 5 — Autenticação centralizada
+
+Foi escolhida a utilização de
+Supabase Auth Flaience como autoridade
+central de identidade.
+
+O projeto utiliza JWT ES256.
+
+Foram validados:
+
+- Issuer.
+- Audience authenticated.
+- JWKS HTTPS.
+- Assinatura criptográfica ES256.
+- Identificador kid.
+
+Foi criado um usuário de homologação
+no Supabase Auth da Flaience.
+
+Um JWT real foi autenticado e validado
+criptograficamente.
+
+---
+
+## Fase 6 — Segurança e autorização
+
+Foram implementados ou validados:
+
+- TokenVerifierService.
+- SecurityContextResolverService.
+- AuthorizationService.
+- SecurityGuard.
+- ProductEntitlementService.
+- Isolamento entre tenants.
+- Memberships e permissões.
+- Verificação comercial de entitlement.
+
+Foi adotada a rejeição de tokens RS256
+pelo validador configurado para ES256.
+
+---
+
+## Fase 7 — Testes ES256
+
+Foi preparado um PostgreSQL temporário
+para testes integrados.
+
+Contêiner utilizado:
+
+sisaf-pg-es256-test
+
+Banco:
+
+sisaf_v5_validation
+
+As migrações necessárias foram aplicadas
+ao ambiente descartável.
+
+Foram aprovados os testes:
+
+- JWT criptográfico.
+- JWKS.
+- HTTPS JWKS.
+- Segurança E2E.
+- Autorização.
+- Isolamento entre tenants.
+- Segurança HTTP.
+
+Os bancos operacionais não foram utilizados
+nos testes integrados de escrita.
+
+---
+
+## Fase 8 — Publicação ES256
+
+Commit:
+
+025c845
+
+Mensagem:
+
+fix(auth): validate ES256 JWTs and
+update security tests
+
+O commit foi enviado à branch
+develop/setup-inicial.
+
+O GitHub Actions foi aprovado.
+
+A imagem correspondente foi
+publicada no GHCR.
+
+---
+
+## Fase 9 — Healthcheck e implantação
+
+Foi configurado Healthcheck utilizando:
+
+GET /health/ready
+
+A rota verifica a disponibilidade da API
+e a conexão com PostgreSQL.
+
+O Docker Swarm utiliza:
+
+- start-first.
+- rollback automático.
+- monitoramento de 60 segundos.
+
+Durante a primeira tentativa de deploy,
+foi utilizada uma tag abreviada de commit.
+
+O Swarm rejeitou a nova tarefa:
+
+No such image
+
+O rollback preservou a versão anterior.
+
+O procedimento foi corrigido utilizando
+o SHA completo do commit.
+
+A nova implantação foi concluída.
+
+A API respondeu HTTP 200 em:
+
+- /health
+- /health/ready
+
+---
+
+## Fase 10 — Configuração OIDC
+
+Foram configuradas no serviço sisaf_api:
+
+- OIDC_ISSUER.
+- OIDC_AUDIENCE.
+- OIDC_JWKS_URI.
+
+A atualização do Docker Swarm convergiu.
+
+O contêiner foi confirmado healthy.
+
+A homologação completa de autorização
+operacional ainda é uma pendência.
+
+---
+
+## Fase 11 — Endpoint autenticado
+
+Foi iniciado o desenvolvimento de:
+
+GET /auth/context
+
+Arquivos envolvidos:
+
+apps/api/src/security/auth-context.controller.ts
+
+apps/api/src/security/security.module.ts
+
+apps/api/tests/auth-context-http.test.cjs
+
+O controller utiliza SecurityGuard.
+
+A compilação TypeScript foi aprovada.
+
+Os testes HTTP simulados foram aprovados,
+incluindo bloqueio por contrato inativo
+e isolamento entre tenants.
+
+A funcionalidade ainda não foi
+implantada operacionalmente.
+
+---
+
+## Fase 12 — Pausa para documentação
+
+Em 03/12/2026, foi decidido priorizar
+a documentação técnica e operacional
+antes de continuar novas funcionalidades.
+
+Foi criada a pasta docs/ para preservar:
+
+- Arquitetura.
+- Infraestrutura.
+- Banco de dados.
+- Segurança.
+- Integração comercial.
+- Testes.
+- Estado atual.
+- Histórico de desenvolvimento.
+- Decisões arquiteturais.
+
+---
+
+## Ponto de retomada
+
+Marco:
+
+AUTH_CONTEXT_INTEGRADO_A_SUITE
+
+Esse marco representa a integração do
+teste auth-context-http.test.cjs ao
+script test:security do package.json.
+
+A execução desse marco ainda deve
+ser confirmada no repositório.
+
+Ao concluir a documentação:
+
+1. Inspecionar apps/api/package.json.
+2. Confirmar a integração do teste.
+3. Integrar o teste se necessário.
+4. Executar a suíte de segurança.
+5. Revisar alterações locais.
+6. Criar commit controlado.
+7. Validar o GitHub Actions.
+8. Planejar implantação com rollback.
+
+Não ativar contratos comerciais
+nem conceder permissões indevidas.
+
+---
+
+## Regras para novos registros
+
+Cada entrada futura deve informar:
+
+- Data.
+- Objetivo.
+- Alterações realizadas.
+- Arquivos ou serviços afetados.
+- Testes executados.
+- Resultado.
+- Commit, quando aplicável.
+- Pendências e riscos.
+
+Nunca registrar credenciais ou secrets.

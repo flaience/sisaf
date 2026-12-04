@@ -1,0 +1,110 @@
+# SISAF — Estado Atual
+
+Atualizado em: 2026-12-03
+
+## Repositório
+
+- GitHub: flaience/sisaf
+- Branch de desenvolvimento: develop/setup-inicial
+- Último commit publicado confirmado: 025c845
+- Conferir o HEAD antes de retomar os trabalhos.
+
+## Arquitetura
+
+- API: NestJS com Fastify.
+- Runtime: Node.js 24.
+- Banco operacional: Neon PostgreSQL.
+- Infraestrutura: Docker Swarm na VPS Contabo.
+- Imagens: GitHub Container Registry (GHCR).
+- Autenticação central: Supabase Auth Flaience.
+- Autorização: identidades, memberships, permissões e tenants.
+- Licenciamento: Flaience Core.
+
+## Segurança
+
+- JWT ES256.
+- JWKS remoto HTTPS.
+- Issuer e audience validados com token real.
+- SecurityGuard implementado.
+- Verificação de entitlement pelo Flaience Core.
+- Healthcheck em /health/ready.
+
+## Estado do desenvolvimento
+
+- API implantada com suporte a ES256.
+- Configuração OIDC aplicada ao serviço sisaf_api.
+- Healthcheck operacional validado.
+- Testes criptográficos e de autorização aprovados.
+- Endpoint GET /auth/context criado localmente.
+- Controller registrado no SecurityModule.
+- Teste auth-context-http.test.cjs criado e aprovado.
+- Endpoint /auth/context ainda não publicado no GitHub
+  nem implantado no serviço operacional.
+
+## Contrato comercial de homologação
+
+- Produto: SISAF.
+- Situação conhecida: inativo.
+- Provisionamento conhecido: pendente.
+- Não ativar sem procedimento de homologação definido.
+
+## Próximos passos
+
+1. Integrar auth-context-http.test.cjs à suíte test:security.
+2. Executar a suíte completa.
+3. Revisar alterações locais e arquivos não rastreados.
+4. Documentar arquitetura, infraestrutura e banco.
+5. Criar commit controlado.
+6. Validar CI e planejar implantação.
+7. Testar autorização operacional sem liberar contratos indevidamente.
+
+## Procedimento de retomada
+
+1. Ler este arquivo e docs/README.md.
+2. Verificar git status, branch e último commit.
+3. Inspecionar o estado do serviço sisaf_api.
+4. Confirmar a configuração de Healthcheck e OIDC.
+5. Verificar o resultado dos testes e do CI.
+6. Não executar migrações ou deploy sem avaliar o estado atual.
+
+## Segurança operacional
+
+Nunca publicar:
+- DATABASE_URL completo com credenciais.
+- JWTs, refresh tokens ou senhas.
+- Tokens internos do Flaience Core.
+- Conteúdo dos Docker Secrets.
+
+## Marco de retomada — 03/12/2026
+
+O desenvolvimento funcional foi pausado para
+documentação e manualização do projeto.
+
+Última funcionalidade trabalhada:
+GET /auth/context
+
+Situação confirmada:
+- Controller criado.
+- Controller registrado no SecurityModule.
+- Compilação TypeScript aprovada.
+- Testes HTTP do contexto autenticado aprovados.
+
+Marco pendente de confirmação:
+AUTH_CONTEXT_INTEGRADO_A_SUITE
+
+Ao concluir a documentação:
+
+1. Verificar se auth-context-http.test.cjs está
+   integrado ao script test:security do package.json.
+2. Se não estiver, realizar essa integração.
+3. Executar a suíte completa de segurança.
+4. Revisar as alterações no Git.
+5. Criar commit e validar o GitHub Actions.
+6. Planejar a implantação controlada.
+
+Não implantar o endpoint antes da conclusão
+dos testes e da revisão de segurança.
+
+Prioridade atual:
+Concluir a documentação técnica e operacional
+do SISAF antes de retomar o desenvolvimento.
