@@ -566,3 +566,72 @@ TENANTS=0
 
 Nenhum registro do Neon operacional foi alterado.
 Nenhum contrato comercial foi ativado.
+
+---
+
+## CI com PostgreSQL e testes integrados — 04/12/2026
+
+### Objetivo
+
+Ampliar o GitHub Actions do SISAF para executar
+migracoes e testes integrados antes da publicacao
+de novas imagens no GHCR.
+
+### Implementacao
+
+Commit: 5cdb92b
+
+Arquivos:
+- .github/workflows/api-ci.yml
+- apps/api/tests/migrate-test-db.cjs
+
+O pipeline passou a utilizar PostgreSQL 17
+descartavel com o banco sisaf_v5_validation.
+
+O executor de testes aplica as tres migracoes
+oficiais do diretorio drizzle-core.
+
+O CI tambem gera certificados HTTPS temporarios
+para os testes JWT ES256 e JWKS.
+
+### Sequencia de validacao
+
+1. Instalacao das dependencias.
+2. Validacao TypeScript.
+3. Build NestJS.
+4. Testes de seguranca e licenciamento.
+5. Preparacao do PostgreSQL temporario.
+6. Aplicacao das migracoes Drizzle.
+7. Geracao dos certificados JWKS.
+8. Execucao dos testes integrados.
+9. Publicacao da imagem no GHCR.
+
+A publicacao ocorre somente apos a aprovacao
+das verificacoes anteriores.
+
+### Evidencias
+
+Migracoes aplicadas em banco inicialmente vazio:
+- TABELAS_SISAF=10
+- MIGRACOES_DRIZZLE=3
+
+Suite integrada local:
+SISAF_INTEGRATION_FRESH_DATABASE_OK
+EXIT_CODE=0
+
+GitHub Actions:
+Commit 5cdb92b aprovado.
+
+### Protecoes
+
+- Nenhuma credencial operacional do Neon utilizada.
+- Executor de migracoes operacionais preservado.
+- Nenhum contrato comercial ativado.
+- Nenhum membership operacional criado.
+- Nenhuma alteracao realizada no SISAG.
+
+### Pendencias
+
+- Homologar a consulta comercial real ao Flaience Core.
+- Planejar o fluxo positivo de autorizacao comercial.
+- Continuar o desenvolvimento dos modulos do SISAF.

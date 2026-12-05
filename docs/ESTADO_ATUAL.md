@@ -242,3 +242,35 @@ ainda nao foi realizada para esse cenario.
 
 Neon operacional e contratos comerciais
 permanecem inalterados.
+
+## CI integrado com banco descartavel — 04/12/2026
+
+Marco concluido:
+CI_INTEGRATION_VALIDADO
+
+Commit:
+5cdb92b
+
+O GitHub Actions executa testes de seguranca,
+migracoes Drizzle e testes integrados E2E
+antes de publicar imagens no GHCR.
+
+PostgreSQL temporario:
+sisaf_v5_validation
+
+Validacao local:
+TABELAS_SISAF=10
+MIGRACOES_DRIZZLE=3
+SISAF_INTEGRATION_FRESH_DATABASE_OK
+EXIT_CODE=0
+
+GitHub Actions aprovado para o commit 5cdb92b.
+
+A homologacao comercial com o Flaience Core
+operacional permanece pendente.
+
+Nao houve novo deploy na Contabo nesta etapa.
+
+SISAG e Neon operacional preservados.
+Contrato comercial de homologacao permanece
+inativo e com provisionamento pendente.
